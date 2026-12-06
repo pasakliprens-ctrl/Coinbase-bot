@@ -20,8 +20,9 @@ jobs:
           ARGS: ${{ github.event.inputs.args }}
         run: |
           mkdir -p reports
-          python bot.py backtest $ARGS | tee reports/backtest-$(date -u +%F).txt
+          python bot.py backtest $ARGS | tee reports/backtest-$(date -u +%F)-${{ github.run_id }}.txt
       - run: |
           git config user.name "coinbase-bot"
           git config user.email "bot@users.noreply.github.com"
-          git add reports/ && git commit -m "backtest raporu" && git push || true
+          git add reports/ && git commit -m "backtest raporu" || exit 0
+          for i in 1 2 3; do git pull --rebase -q && git push && break; sleep 5; done
