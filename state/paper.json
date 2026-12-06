@@ -1,0 +1,11 @@
+{
+  "usd": 1000.0,
+  "pos": {},
+  "start_equity": 1000.0,
+  "peak_equity": 1000.0,
+  "halted": false,
+  "log": [
+    "2026-12-06T11:01:38+00:00 Gün 2026-12-05 | 23 coin tarandı | değer 1000.00 USD (başlangıç 1000, zirveden 0.0%) | elde: yok",
+    "2026-12-06T11:01:38+00:00 Hedef: hepsi nakit"
+  ]
+}
