@@ -1,0 +1,39 @@
+name: coinbase-bot
+on:
+  schedule:
+    - cron: "15 0 * * *"   # her gün 00:15 UTC (Türkiye 03:15)
+  workflow_dispatch: {}
+permissions:
+  contents: write
+concurrency: coinbase-bot
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Botu çalıştır
+        env:
+          # Gerçek mod SADECE repo değişkeni BOT_LIVE=EVET ise açılır. Yoksa sanal mod.
+          CB_LIVE_CONFIRM: ${{ vars.BOT_LIVE }}
+          COINBASE_API_KEY: ${{ secrets.COINBASE_API_KEY }}
+          COINBASE_API_SECRET: ${{ secrets.COINBASE_API_SECRET }}
+          BUDGET: ${{ vars.BOT_BUDGET || '1000' }}
+        run: |
+          if [ "$CB_LIVE_CONFIRM" = "EVET" ]; then
+            python bot.py run --live --budget "$BUDGET"
+          else
+            python bot.py run --budget "$BUDGET"
+          fi
+      - name: Durumu kaydet
+        if: always()
+        run: |
+          git config user.name "coinbase-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add state/ || true
+          git diff --cached --quiet || git commit -m "bot: günlük çalışma $(date -u +%F)"
+          git push

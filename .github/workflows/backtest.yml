@@ -1,0 +1,27 @@
+name: backtest
+on:
+  workflow_dispatch:
+    inputs:
+      args:
+        description: "ek ayarlar (örn: --slots 3 --sma 100 --fee 0.009)"
+        default: ""
+permissions:
+  contents: write
+jobs:
+  backtest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - env:
+          ARGS: ${{ github.event.inputs.args }}
+        run: |
+          mkdir -p reports
+          python bot.py backtest $ARGS | tee reports/backtest-$(date -u +%F).txt
+      - run: |
+          git config user.name "coinbase-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add reports/ && git commit -m "backtest raporu" && git push || true
