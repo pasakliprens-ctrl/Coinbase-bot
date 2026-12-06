@@ -259,7 +259,7 @@ def step(a):
 # ------------------------------------------------------------------ ana
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("cmd", choices=["backtest", "run", "status"])
+    ap.add_argument("cmd", choices=["backtest", "run", "status", "check"])
     ap.add_argument("--slots", type=int, default=5, help="aynı anda en fazla kaç coin")
     ap.add_argument("--sma", type=int, default=50, help="trend ortalaması (gün)")
     ap.add_argument("--mom", type=int, default=30, help="momentum dönemi (gün)")
@@ -272,6 +272,24 @@ def main():
     ap.add_argument("--live", action="store_true", help="GERÇEK emir gönder")
     a = ap.parse_args()
 
+    if a.cmd == "check":
+        # Sadece okuma: API anahtarı çalışıyor mu, bakiye görünüyor mu. Emir GÖNDERMEZ.
+        if not (os.environ.get("COINBASE_API_KEY") and os.environ.get("COINBASE_API_SECRET")):
+            sys.exit("COINBASE_API_KEY / COINBASE_API_SECRET bulunamadı.")
+        from coinbase.rest import RESTClient
+        c = RESTClient(); cursor = None; n = 0
+        while True:
+            r = c.get_accounts(limit=250, cursor=cursor).to_dict()
+            for acc in r.get("accounts", []):
+                n += 1
+                v = float(acc["available_balance"]["value"])
+                if v > 0 or acc["currency"] == a.quote:
+                    print(f"  {acc['currency']}: {v}")
+            if not r.get("has_next"):
+                break
+            cursor = r.get("cursor")
+        print(f"API anahtarı çalışıyor. {n} hesap görüldü. Emir gönderilmedi.")
+        return
     if a.cmd == "status":
         for f in sorted(os.listdir(STATE_DIR)) if os.path.isdir(STATE_DIR) else []:
             st = json.load(open(os.path.join(STATE_DIR, f)))
