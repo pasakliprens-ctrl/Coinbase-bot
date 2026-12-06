@@ -209,7 +209,7 @@ def step(a):
     equity = st["usd"] + sum(q * last.get(p, 0) for p, q in st["pos"].items())
     st["peak_equity"] = max(st.get("peak_equity", equity), equity)
     dd = equity / st["peak_equity"] - 1
-    log(st, f"Gün {dt.datetime.fromtimestamp(day, dt.timezone.utc).date()} | {len(uni)} coin tarandı | "
+    log(st, f"Gün {dt.datetime.fromtimestamp(day, dt.timezone.utc).date()} | {len(uni)} coin tarandı ({', '.join(p.split('-')[0] for p in uni)}) | "
             f"değer {equity:.2f} {a.quote} (başlangıç {st['start_equity']:.0f}, zirveden {dd:.1%}) | elde: {list(st['pos']) or 'yok'}")
     if st.get("halted"):
         log(st, "Bot DURDURULMUŞ (kayıp limiti). Devam için state dosyasında halted=false yapın.")
@@ -297,7 +297,9 @@ def main():
             print("\n".join(st["log"][-10:]))
         return
     if a.cmd == "backtest":
-        uni = [p for p, _ in list_universe(a.min_volume, a.quote)]
+        ulist = list_universe(a.min_volume, a.quote)
+        print("Taranan coinler (24s hacim):", ", ".join(f"{p} {v/1e6:.1f}M" for p, v in ulist))
+        uni = [p for p, _ in ulist]
         if f"BTC-{a.quote}" not in uni:
             uni.insert(0, f"BTC-{a.quote}")
         print(f"{len(uni)} coin, {a.days} gün verisi çekiliyor...")
