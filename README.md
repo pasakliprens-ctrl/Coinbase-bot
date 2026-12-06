@@ -20,7 +20,7 @@ Sadece spot işlem yapar. Kaldıraç ve açığa satış yok. Ayarlar: `--slots`
 ## Gerçek mod (en az birkaç hafta sanal izlemeden açmayın)
 Repo → Settings → Secrets and variables → Actions:
 - Secrets: `COINBASE_API_KEY`, `COINBASE_API_SECRET`. Coinbase Developer Platform'da oluşturulan anahtar sadece **view + trade** izinli olmalı, **para çekme izni olmamalı**.
-- Variables: `BOT_LIVE` = `EVET`, `BOT_BUDGET` = kullanılacak en fazla USD.
+- Variables: `BOT_LIVE` = `EVET`. İsteğe bağlı: `BOT_BUDGET` (varsayılan 50), `BOT_QUOTE` (varsayılan EUR), `BOT_SLOTS` (varsayılan 2), `BOT_MIN_VOLUME` (varsayılan 1000000).
 
 `BOT_LIVE` değişkenini silerseniz bot hemen sanal moda döner. Bot sadece kendi aldığı coinleri satar, hesabınızdaki diğer coinlere dokunmaz.
 
