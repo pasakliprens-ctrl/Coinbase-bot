@@ -1,0 +1,7 @@
+Taranan coinler (24s hacim): BTC-USD 1891.2M, ETH-USD 525.6M, SOL-USD 210.1M, ZEC-USD 190.9M, XRP-USD 151.4M, HYPE-USD 83.4M, STRK-USD 42.5M, NEAR-USD 27.8M, HBAR-USD 18.5M, ALGO-USD 16.2M, LINK-USD 13.9M, XLM-USD 13.9M, SUI-USD 13.1M, TAO-USD 13.1M, ADA-USD 10.6M, DOGE-USD 10.3M, VVV-USD 8.9M, LTC-USD 8.4M, UNI-USD 7.4M, PEPE-USD 7.0M, AERO-USD 6.8M, QNT-USD 6.6M, AVAX-USD 6.3M
+23 coin, 60 gün verisi çekiliyor...
+Dönem 2026-10-08 -> 2026-12-05, komisyon 0.60%, 5 slot, SMA50, momentum 30g
+Bot:      x1.00  işlem=0  en kötü düşüş=0%
+BTC tut:  x0.53
+  2026: bot +0%   BTC -47%
+Not: sadece BUGÜN listelenen coinler test edildi (batmış/delist olmuş coinler yok), gerçek sonuç daha kötü olabilir.
