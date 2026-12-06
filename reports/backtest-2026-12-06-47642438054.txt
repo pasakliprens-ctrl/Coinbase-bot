@@ -1,0 +1,10 @@
+5 coin, 1500 gün verisi çekiliyor...
+Dönem 2022-10-29 -> 2026-12-05, komisyon 0.60%, 2 slot, SMA50, momentum 30g
+Bot:      x3.23  işlem=250  en kötü düşüş=-68%
+BTC tut:  x1.91
+  2022: bot +0%   BTC -26%
+  2023: bot +249%   BTC +148%
+  2024: bot +35%   BTC +125%
+  2025: bot -15%   BTC -18%
+  2026: bot -25%   BTC -47%
+Not: sadece BUGÜN listelenen coinler test edildi (batmış/delist olmuş coinler yok), gerçek sonuç daha kötü olabilir.
