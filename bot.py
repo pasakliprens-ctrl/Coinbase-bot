@@ -3,8 +3,8 @@
 Coinbase çok coinli trend + momentum botu (sadece spot, kaldıraç yok).
 
 Her gün, günlük mumlar kapandıktan sonra:
-  1. Coinbase'deki tüm USD paritelerini tarar; günlük hacmi --min-volume altında kalanları ve stabil coinleri eler.
-  2. Piyasa filtresi: BTC kendi SMA'sının altındaysa hiçbir coin tutulmaz (hepsi USD).
+  1. Coinbase'deki tüm --quote (USD veya EUR) paritelerini tarar; günlük hacmi --min-volume altında kalanları ve stabil coinleri eler.
+  2. Piyasa filtresi: BTC kendi SMA'sının altındaysa hiçbir coin tutulmaz (hepsi nakit).
   3. Kendi SMA'sının üstünde ve son --mom gündeki getirisi pozitif olan coinlerden en güçlü --slots tanesi seçilir.
   4. Bütçe bu coinlere eşit bölünür. Elde tutulan coin ilk 2x--slots içinde kaldıkça satılmaz (gereksiz komisyon olmasın).
   5. Hesap zirvesinden --max-drawdown kadar düşerse her şey satılır ve bot durur.
@@ -40,13 +40,13 @@ def _get(path, params=None):
                 raise
             time.sleep(2 ** attempt)
 
-def list_universe(min_volume):
-    """USD spot pariteleri, 24s hacmi min_volume USD üstü olanlar. [(product_id, hacim)] büyükten küçüğe."""
+def list_universe(min_volume, quote="USD"):
+    """quote spot pariteleri, 24s hacmi min_volume (quote cinsinden) üstü olanlar. [(product_id, hacim)] büyükten küçüğe."""
     data = _get("/products", {"product_type": "SPOT", "limit": 2000})
     out = []
     for p in data.get("products", []):
         base = p.get("base_currency_id") or p["product_id"].split("-")[0]
-        if p.get("quote_currency_id") != "USD" or base in STABLES:
+        if p.get("quote_currency_id") != quote or base in STABLES:
             continue
         if p.get("status") != "online" or p.get("trading_disabled") or p.get("is_disabled") or p.get("cancel_only") or p.get("limit_only"):
             continue
@@ -95,7 +95,7 @@ def decide(prices, day, held, a):
                 return None
             out.append(v)
         return out
-    btc = hist("BTC-USD", a.sma)
+    btc = hist(f"BTC-{a.quote}", a.sma)
     if btc is None or btc[-1] <= sum(btc) / len(btc):
         return []  # piyasa düşüş trendinde: hepsi nakit
     need = max(a.sma, a.mom + 1)
@@ -143,9 +143,10 @@ def backtest(prices, a):
     return curve, trades, maxdd
 
 # ------------------------------------------------------------------ durum
-def state_path(live):
+def state_path(live, quote="USD"):
     os.makedirs(STATE_DIR, exist_ok=True)
-    return os.path.join(STATE_DIR, "LIVE.json" if live else "paper.json")
+    suffix = "" if quote == "USD" else "_" + quote
+    return os.path.join(STATE_DIR, ("LIVE" if live else "paper") + suffix + ".json")
 
 def load_state(path, budget):
     if os.path.exists(path):
@@ -197,10 +198,10 @@ class LiveBroker:
 
 # ------------------------------------------------------------------ günlük adım
 def step(a):
-    path = state_path(a.live)
+    path = state_path(a.live, a.quote)
     st = load_state(path, a.budget)
-    uni = [p for p, _ in list_universe(a.min_volume)]
-    uni = list(dict.fromkeys(["BTC-USD"] + uni + list(st["pos"])))  # elde tutulanları da izle
+    uni = [p for p, _ in list_universe(a.min_volume, a.quote)]
+    uni = list(dict.fromkeys([f"BTC-{a.quote}"] + uni + list(st["pos"])))  # elde tutulanları da izle
     prices = load_prices(uni, max(a.sma, a.mom + 1) + 5)
     day = max(t for s in prices.values() for t in s)
     last = {p: s[day] for p, s in prices.items() if day in s}
@@ -209,7 +210,7 @@ def step(a):
     st["peak_equity"] = max(st.get("peak_equity", equity), equity)
     dd = equity / st["peak_equity"] - 1
     log(st, f"Gün {dt.datetime.fromtimestamp(day, dt.timezone.utc).date()} | {len(uni)} coin tarandı | "
-            f"değer {equity:.2f} USD (başlangıç {st['start_equity']:.0f}, zirveden {dd:.1%}) | elde: {list(st['pos']) or 'yok'}")
+            f"değer {equity:.2f} {a.quote} (başlangıç {st['start_equity']:.0f}, zirveden {dd:.1%}) | elde: {list(st['pos']) or 'yok'}")
     if st.get("halted"):
         log(st, "Bot DURDURULMUŞ (kayıp limiti). Devam için state dosyasında halted=false yapın.")
         save_state(path, st); return
@@ -223,10 +224,10 @@ def step(a):
         q = st["pos"][p]; px = last.get(p)
         if broker:
             q = min(q, broker.available(p.split("-")[0]))
-            u0 = broker.available("USD")
+            u0 = broker.available(a.quote)
             log(st, f"GERÇEK SATIŞ {p} {q} -> {broker.sell(p, q)}")
             time.sleep(3)
-            st["usd"] += max(0.0, broker.available("USD") - u0)
+            st["usd"] += max(0.0, broker.available(a.quote) - u0)
         else:
             if px is None:
                 log(st, f"{p} fiyatı yok, satış ertelendi"); continue
@@ -242,15 +243,15 @@ def step(a):
             break
         px = last[p]
         if broker:
-            usd = min(usd, broker.available("USD"))
+            usd = min(usd, broker.available(a.quote))
             b0 = broker.available(p.split("-")[0])
-            log(st, f"GERÇEK ALIM {p} {usd:.2f} USD -> {broker.buy(p, usd)}")
+            log(st, f"GERÇEK ALIM {p} {usd:.2f} {a.quote} -> {broker.buy(p, usd)}")
             time.sleep(3)
             got = broker.available(p.split("-")[0]) - b0
             if got > 0:
                 st["pos"][p] = got
         else:
-            log(st, f"SANAL ALIM {p} {usd:.2f} USD @ {px}")
+            log(st, f"SANAL ALIM {p} {usd:.2f} {a.quote} @ {px}")
             st["pos"][p] = usd * (1 - a.fee) / px
         st["usd"] -= usd
     save_state(path, st)
@@ -262,8 +263,9 @@ def main():
     ap.add_argument("--slots", type=int, default=5, help="aynı anda en fazla kaç coin")
     ap.add_argument("--sma", type=int, default=50, help="trend ortalaması (gün)")
     ap.add_argument("--mom", type=int, default=30, help="momentum dönemi (gün)")
-    ap.add_argument("--min-volume", type=float, default=5_000_000, help="24s en az USD hacim")
-    ap.add_argument("--budget", type=float, default=1000.0, help="botun kullanacağı en fazla USD")
+    ap.add_argument("--quote", default="USD", choices=["USD", "EUR", "USDC"], help="işlem yapılacak para birimi")
+    ap.add_argument("--min-volume", type=float, default=5_000_000, help="24s en az hacim (quote cinsinden)")
+    ap.add_argument("--budget", type=float, default=1000.0, help="botun kullanacağı en fazla tutar (quote cinsinden)")
     ap.add_argument("--fee", type=float, default=0.006, help="işlem başına komisyon+kayma (sanal/backtest)")
     ap.add_argument("--max-drawdown", type=float, default=0.30, help="zirveden bu kadar düşerse sat ve dur")
     ap.add_argument("--days", type=int, default=1500, help="backtest gün sayısı")
@@ -273,17 +275,17 @@ def main():
     if a.cmd == "status":
         for f in sorted(os.listdir(STATE_DIR)) if os.path.isdir(STATE_DIR) else []:
             st = json.load(open(os.path.join(STATE_DIR, f)))
-            print(f, "USD:", round(st["usd"], 2), "elde:", st["pos"], "durdu:", st["halted"])
+            print(f, "nakit:", round(st["usd"], 2), "elde:", st["pos"], "durdu:", st["halted"])
             print("\n".join(st["log"][-10:]))
         return
     if a.cmd == "backtest":
-        uni = [p for p, _ in list_universe(a.min_volume)]
-        if "BTC-USD" not in uni:
-            uni.insert(0, "BTC-USD")
+        uni = [p for p, _ in list_universe(a.min_volume, a.quote)]
+        if f"BTC-{a.quote}" not in uni:
+            uni.insert(0, f"BTC-{a.quote}")
         print(f"{len(uni)} coin, {a.days} gün verisi çekiliyor...")
         prices = load_prices(uni, a.days)
         curve, trades, maxdd = backtest(prices, a)
-        btc = prices["BTC-USD"]; t0, t1 = curve[0][0], curve[-1][0]
+        btc = prices[f"BTC-{a.quote}"]; t0, t1 = curve[0][0], curve[-1][0]
         f = lambda t: dt.datetime.fromtimestamp(t, dt.timezone.utc).date()
         print(f"Dönem {f(t0)} -> {f(t1)}, komisyon {a.fee:.2%}, {a.slots} slot, SMA{a.sma}, momentum {a.mom}g")
         print(f"Bot:      x{curve[-1][1]:.2f}  işlem={trades}  en kötü düşüş={maxdd:.0%}")
@@ -297,7 +299,7 @@ def main():
         print("Not: sadece BUGÜN listelenen coinler test edildi (batmış/delist olmuş coinler yok), gerçek sonuç daha kötü olabilir.")
         return
     if a.live:
-        print("!!! GERÇEK MOD: gerçek para ile emir gönderilecek. Bütçe:", a.budget, "USD")
+        print("!!! GERÇEK MOD: gerçek para ile emir gönderilecek. Bütçe:", a.budget, a.quote)
     step(a)
 
 if __name__ == "__main__":

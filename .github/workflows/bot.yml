@@ -23,11 +23,15 @@ jobs:
           COINBASE_API_KEY: ${{ secrets.COINBASE_API_KEY }}
           COINBASE_API_SECRET: ${{ secrets.COINBASE_API_SECRET }}
           BUDGET: ${{ vars.BOT_BUDGET || '1000' }}
+          QUOTE: ${{ vars.BOT_QUOTE || 'USD' }}
+          SLOTS: ${{ vars.BOT_SLOTS || '5' }}
+          MINVOL: ${{ vars.BOT_MIN_VOLUME || '5000000' }}
         run: |
+          OPTS="--budget $BUDGET --quote $QUOTE --slots $SLOTS --min-volume $MINVOL"
           if [ "$CB_LIVE_CONFIRM" = "EVET" ]; then
-            python bot.py run --live --budget "$BUDGET"
+            python bot.py run --live $OPTS
           else
-            python bot.py run --budget "$BUDGET"
+            python bot.py run $OPTS
           fi
       - name: Durumu kaydet
         if: always()
