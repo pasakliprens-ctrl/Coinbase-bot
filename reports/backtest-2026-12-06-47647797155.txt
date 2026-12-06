@@ -1,0 +1,7 @@
+Taranan coinler (24s hacim): BTC-EUR 75.2M, ETH-EUR 15.9M, SOL-EUR 8.8M, ALGO-EUR 5.2M, XRP-EUR 2.3M, DOT-EUR 1.0M, ADA-EUR 0.7M, LINK-EUR 0.5M, LTC-EUR 0.4M, XLM-EUR 0.3M, DOGE-EUR 0.3M, BCH-EUR 0.3M, BAT-EUR 0.1M, ICP-EUR 0.1M, UNI-EUR 0.1M, AVAX-EUR 0.1M, 1INCH-EUR 0.1M, SHIB-EUR 0.1M, AAVE-EUR 0.0M, ATOM-EUR 0.0M, CRV-EUR 0.0M, GRT-EUR 0.0M, XTZ-EUR 0.0M, FIL-EUR 0.0M, CRO-EUR 0.0M, ENS-EUR 0.0M, MANA-EUR 0.0M, ETC-EUR 0.0M, CHZ-EUR 0.0M
+29 coin, 120 gün verisi çekiliyor...
+Dönem 2026-08-09 -> 2026-12-05, komisyon 0.60%, 2 slot, SMA50, momentum 30g
+Bot:      x0.78  işlem=14  en kötü düşüş=-31%
+BTC tut:  x0.71
+  2026: bot -22%   BTC -29%
+Not: sadece BUGÜN listelenen coinler test edildi (batmış/delist olmuş coinler yok), gerçek sonuç daha kötü olabilir.
