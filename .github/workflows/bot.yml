@@ -22,10 +22,10 @@ jobs:
           CB_LIVE_CONFIRM: ${{ vars.BOT_LIVE }}
           COINBASE_API_KEY: ${{ secrets.COINBASE_API_KEY }}
           COINBASE_API_SECRET: ${{ secrets.COINBASE_API_SECRET }}
-          BUDGET: ${{ vars.BOT_BUDGET || '1000' }}
-          QUOTE: ${{ vars.BOT_QUOTE || 'USD' }}
-          SLOTS: ${{ vars.BOT_SLOTS || '5' }}
-          MINVOL: ${{ vars.BOT_MIN_VOLUME || '5000000' }}
+          BUDGET: ${{ vars.BOT_BUDGET || '50' }}
+          QUOTE: ${{ vars.BOT_QUOTE || 'EUR' }}
+          SLOTS: ${{ vars.BOT_SLOTS || '2' }}
+          MINVOL: ${{ vars.BOT_MIN_VOLUME || '1000000' }}
         run: |
           OPTS="--budget $BUDGET --quote $QUOTE --slots $SLOTS --min-volume $MINVOL"
           if [ "$CB_LIVE_CONFIRM" = "EVET" ]; then
