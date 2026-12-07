@@ -6,6 +6,8 @@
   "halted": false,
   "log": [
     "2026-12-06T12:23:13+00:00 Gün 2026-12-05 | 24 coin tarandı (BTC, ETH, SOL, ZEC, XRP, HYPE, STRK, NEAR, HBAR, ALGO, LINK, XLM, TAO, SUI, ADA, DOGE, VVV, LTC, UNI, PEPE, AERO, QNT, AVAX, BCH) | değer 50.00 USDC (başlangıç 50, zirveden 0.0%) | elde: yok",
-    "2026-12-06T12:23:13+00:00 Hedef: hepsi nakit"
+    "2026-12-06T12:23:13+00:00 Hedef: hepsi nakit",
+    "2026-12-07T07:59:16+00:00 Gün 2026-12-06 | 22 coin tarandı (BTC, ETH, ZEC, SOL, XRP, HYPE, STRK, NEAR, LINK, LTC, ALGO, HBAR, SUI, PEPE, XLM, DOGE, ADA, TAO, AERO, UNI, QNT, VVV) | değer 50.00 USDC (başlangıç 50, zirveden 0.0%) | elde: yok",
+    "2026-12-07T07:59:16+00:00 Hedef: hepsi nakit"
   ]
 }
