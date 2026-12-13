@@ -1,0 +1,11 @@
+Taranan coinler (24s hacim): BTC-USDC 258.1M, ETH-USDC 75.9M, ZEC-USDC 56.1M, SOL-USDC 40.1M, XRP-USDC 30.8M, HYPE-USDC 17.5M, QNT-USDC 9.6M, NEAR-USDC 8.7M, LTC-USDC 6.4M
+9 coin, 1500 gün verisi çekiliyor...
+Dönem 2022-11-05 -> 2026-12-12, komisyon 0.60%, 2 slot, SMA50, momentum 30g
+Bot:      x13.16  işlem=284  en kötü düşüş=-54%
+BTC tut:  x2.23
+  2022: bot -1%   BTC -22%
+  2023: bot +296%   BTC +155%
+  2024: bot +3%   BTC +111%
+  2025: bot +81%   BTC -7%
+  2026: bot +70%   BTC -46%
+Not: sadece BUGÜN listelenen coinler test edildi (batmış/delist olmuş coinler yok), gerçek sonuç daha kötü olabilir.
