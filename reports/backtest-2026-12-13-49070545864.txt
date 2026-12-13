@@ -1,0 +1,12 @@
+Taranan coinler (24s hacim): BTC-USDC 258.0M, ETH-USDC 75.9M, ZEC-USDC 56.1M, SOL-USDC 40.1M, XRP-USDC 30.8M, HYPE-USDC 17.5M, QNT-USDC 9.6M, NEAR-USDC 8.7M, LTC-USDC 6.4M, VVV-USDC 4.3M, MON-USDC 4.3M, LINK-USDC 3.5M, ADA-USDC 3.4M, XLM-USDC 3.1M, TAO-USDC 3.1M, PONS-USDC 2.7M, DOGE-USDC 2.5M, STRK-USDC 2.4M, AAVE-USDC 2.3M, ALGO-USDC 2.1M, UNI-USDC 2.1M, AERO-USDC 1.8M, SUI-USDC 1.6M, HBAR-USDC 1.5M, AVAX-USDC 1.5M, ONDO-USDC 1.5M, FIGHT-USDC 1.4M, ENA-USDC 1.3M, PEPE-USDC 1.2M, GIGA-USDC 1.2M, PUMP-USDC 1.1M, TRUST-USDC 1.0M, PEARL-USDC 1.0M
+33 coin, 1500 gün verisi çekiliyor...
+Kazanan işlem: 87, kaybeden: 84
+Dönem 2022-11-05 -> 2026-12-12, DİP stratejisi, komisyon 0.60%, 2 slot, düşüş>=15% (SMA20), en fazla 10g, stop 15%, filtre=none
+Bot:      x1.01  işlem=344  en kötü düşüş=-84%
+BTC tut:  x2.23
+  2022: bot -3%   BTC -22%
+  2023: bot +16%   BTC +155%
+  2024: bot -4%   BTC +111%
+  2025: bot -35%   BTC -7%
+  2026: bot +26%   BTC -46%
+Not: sadece BUGÜN listelenen coinler test edildi (batmış/delist olmuş coinler yok), gerçek sonuç daha kötü olabilir.
