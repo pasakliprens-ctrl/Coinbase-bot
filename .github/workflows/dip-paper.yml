@@ -1,0 +1,28 @@
+name: dip-paper
+on:
+  schedule:
+    - cron: "30 0 * * *"   # her gün 00:30 UTC
+  workflow_dispatch: {}
+permissions:
+  contents: write
+concurrency: dip-paper
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Düşeni al stratejisi (SADECE SANAL, gerçek emir yok)
+        run: python bot.py run --strategy dip --quote USDC --slots 2 --budget 50 --min-volume 5000000 --dip-drop 0.25 --dip-stop 0.20
+      - name: Durumu kaydet
+        if: always()
+        run: |
+          git config user.name "coinbase-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add state/ || true
+          git diff --cached --quiet && exit 0
+          git commit -m "dip sanal: $(date -u +%F)"
+          for i in 1 2 3; do git pull --rebase -q && git push && break; sleep 5; done

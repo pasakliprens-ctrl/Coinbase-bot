@@ -319,6 +319,54 @@ def step(a):
         st["usd"] -= usd
     save_state(path, st)
 
+def step_dip(a):
+    """'Düşeni al' stratejisinin SANAL günlük adımı. Gerçek emir göndermez."""
+    if a.live:
+        sys.exit("Dip stratejisi şimdilik sadece sanal modda çalışır.")
+    path = os.path.join(STATE_DIR, f"paper_dip_{a.quote}.json")
+    os.makedirs(STATE_DIR, exist_ok=True)
+    st = load_state(path, a.budget); st.setdefault("meta", {})
+    uni = [p for p, _ in list_universe(a.min_volume, a.quote)]
+    uni = list(dict.fromkeys(uni + list(st["pos"])))
+    prices = load_prices(uni, a.dip_sma + 5)
+    day = max(t for s in prices.values() for t in s)
+    last = {p: s[day] for p, s in prices.items() if day in s}
+    def sma_of(p):
+        vals = [prices[p].get(day - k * DAY) for k in range(a.dip_sma)]
+        return None if None in vals else sum(vals) / len(vals)
+    equity = st["usd"] + sum(q * last.get(p, 0) for p, q in st["pos"].items())
+    log(st, f"[DİP] Gün {dt.datetime.fromtimestamp(day, dt.timezone.utc).date()} | {len(uni)} coin | değer {equity:.2f} {a.quote} "
+            f"(başlangıç {st['start_equity']:.0f}) | elde: {list(st['pos']) or 'yok'}")
+    for p in list(st["pos"]):
+        px = last.get(p); m = st["meta"].get(p, {})
+        if px is None:
+            continue
+        ma = sma_of(p) or px
+        held = (day - m.get("t", day)) // DAY
+        why = "ortalamaya döndü" if px >= ma else f"{a.dip_hold} gün doldu" if held >= a.dip_hold else \
+              "zarar-kes" if px <= m.get("px", px) * (1 - a.dip_stop) else None
+        if why:
+            st["usd"] += st["pos"].pop(p) * px * (1 - a.fee); st["meta"].pop(p, None)
+            log(st, f"SANAL SATIŞ {p} @ {px} ({why}, giriş {m.get('px')})")
+    cands = []
+    for p in prices:
+        if p in st["pos"] or p not in last:
+            continue
+        ma = sma_of(p)
+        if ma and last[p] / ma - 1 <= -a.dip_drop:
+            cands.append((last[p] / ma - 1, p))
+    cands.sort()
+    log(st, "Ortalamanın altında %{:.0f}+ düşmüş coinler: {}".format(a.dip_drop * 100, ", ".join(f"{p} {d:.0%}" for d, p in cands) or "yok"))
+    equity = st["usd"] + sum(q * last.get(p, 0) for p, q in st["pos"].items())
+    for d, p in cands[: max(0, a.slots - len(st["pos"]))]:
+        amt = min(equity / a.slots, st["usd"])
+        if amt < 1:
+            break
+        st["pos"][p] = amt * (1 - a.fee) / last[p]; st["usd"] -= amt
+        st["meta"][p] = {"t": day, "px": last[p]}
+        log(st, f"SANAL ALIM {p} {amt:.2f} {a.quote} @ {last[p]} (ortalamanın %{abs(d)*100:.0f} altında)")
+    save_state(path, st)
+
 # ------------------------------------------------------------------ ana
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -390,6 +438,8 @@ def main():
             print(f"  {y}: bot {v[-1][1]/v[0][1]-1:+.0%}   BTC {(b1/b0-1) if b0 and b1 else float('nan'):+.0%}")
         print("Not: sadece BUGÜN listelenen coinler test edildi (batmış/delist olmuş coinler yok), gerçek sonuç daha kötü olabilir.")
         return
+    if a.strategy == "dip":
+        step_dip(a); return
     if a.live:
         print("!!! GERÇEK MOD: gerçek para ile emir gönderilecek. Bütçe:", a.budget, a.quote)
     step(a)
