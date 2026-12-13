@@ -142,6 +142,69 @@ def backtest(prices, a):
         curve.append((d, eq))
     return curve, trades, maxdd
 
+def backtest_dip(prices, a):
+    """'Ucuzlamış' coin stratejisi: kendi ortalamasının çok altına düşen coini al, ortalamaya dönünce sat.
+    Çıkış: fiyat SMA(dip_sma) üstüne çıkınca, dip_hold gün dolunca ya da giriş fiyatından dip_stop kadar düşünce."""
+    days = sorted({t for s in prices.values() for t in s})
+    btc = prices.get(f"BTC-{a.quote}", {})
+    def hist(pid, day, n):
+        s = prices[pid]; out = []
+        for k in range(n - 1, -1, -1):
+            v = s.get(day - k * DAY)
+            if v is None:
+                return None
+            out.append(v)
+        return out
+    cash, pos = 1.0, {}  # pid -> [değer, giriş_günü, giriş_fiyatı]
+    peak, maxdd, trades, curve, wins, losses = 1.0, 0.0, 0, [], 0, 0
+    for i, d in enumerate(days):
+        if i:
+            prev = days[i - 1]
+            for p in pos:
+                c0, c1 = prices[p].get(prev), prices[p].get(d)
+                if c0 and c1:
+                    pos[p][0] *= c1 / c0
+        # çıkışlar
+        for p in list(pos):
+            h = hist(p, d, a.dip_sma)
+            px = prices[p].get(d)
+            if px is None:
+                continue
+            ma = sum(h) / len(h) if h else px
+            held = (d - pos[p][1]) // DAY
+            if px >= ma or held >= a.dip_hold or px <= pos[p][2] * (1 - a.dip_stop):
+                if px > pos[p][2]: wins += 1
+                else: losses += 1
+                cash += pos.pop(p)[0] * (1 - a.fee); trades += 1
+        # piyasa filtresi
+        ok = True
+        if a.regime == "btc200":
+            hb = hist(f"BTC-{a.quote}", d, 200) if btc else None
+            ok = bool(hb) and hb[-1] > sum(hb) / 200
+        if ok and len(pos) < a.slots:
+            cands = []
+            for p in prices:
+                if p in pos:
+                    continue
+                h = hist(p, d, a.dip_sma)
+                if not h:
+                    continue
+                dev = h[-1] / (sum(h) / len(h)) - 1
+                if dev <= -a.dip_drop:
+                    cands.append((dev, p))
+            cands.sort()
+            eq = cash + sum(v[0] for v in pos.values())
+            for dev, p in cands[: a.slots - len(pos)]:
+                amt = min(eq / a.slots, cash)
+                if amt <= 1e-9:
+                    break
+                cash -= amt; pos[p] = [amt * (1 - a.fee), d, prices[p][d]]; trades += 1
+        eq = cash + sum(v[0] for v in pos.values())
+        peak = max(peak, eq); maxdd = min(maxdd, eq / peak - 1)
+        curve.append((d, eq))
+    print(f"Kazanan işlem: {wins}, kaybeden: {losses}")
+    return curve, trades, maxdd
+
 # ------------------------------------------------------------------ durum
 def state_path(live, quote="USD"):
     os.makedirs(STATE_DIR, exist_ok=True)
@@ -270,6 +333,12 @@ def main():
     ap.add_argument("--max-drawdown", type=float, default=0.30, help="zirveden bu kadar düşerse sat ve dur")
     ap.add_argument("--days", type=int, default=1500, help="backtest gün sayısı")
     ap.add_argument("--live", action="store_true", help="GERÇEK emir gönder")
+    ap.add_argument("--strategy", default="trend", choices=["trend", "dip"], help="trend: yükselene bin; dip: düşeni al (şimdilik sadece backtest)")
+    ap.add_argument("--dip-drop", type=float, default=0.15, help="dip: ortalamanın en az bu kadar altındaysa al")
+    ap.add_argument("--dip-sma", type=int, default=20, help="dip: ortalama dönemi (gün)")
+    ap.add_argument("--dip-hold", type=int, default=10, help="dip: en fazla kaç gün tut")
+    ap.add_argument("--dip-stop", type=float, default=0.15, help="dip: giriş fiyatından bu kadar düşerse zararına sat")
+    ap.add_argument("--regime", default="none", choices=["none", "btc200"], help="dip: btc200 = sadece BTC 200 günlük ortalamanın üstündeyken al")
     a = ap.parse_args()
 
     if a.cmd == "check":
@@ -304,10 +373,13 @@ def main():
             uni.insert(0, f"BTC-{a.quote}")
         print(f"{len(uni)} coin, {a.days} gün verisi çekiliyor...")
         prices = load_prices(uni, a.days)
-        curve, trades, maxdd = backtest(prices, a)
+        curve, trades, maxdd = (backtest_dip if a.strategy == "dip" else backtest)(prices, a)
         btc = prices[f"BTC-{a.quote}"]; t0, t1 = curve[0][0], curve[-1][0]
         f = lambda t: dt.datetime.fromtimestamp(t, dt.timezone.utc).date()
-        print(f"Dönem {f(t0)} -> {f(t1)}, komisyon {a.fee:.2%}, {a.slots} slot, SMA{a.sma}, momentum {a.mom}g")
+        if a.strategy == "dip":
+            print(f"Dönem {f(t0)} -> {f(t1)}, DİP stratejisi, komisyon {a.fee:.2%}, {a.slots} slot, düşüş>={a.dip_drop:.0%} (SMA{a.dip_sma}), en fazla {a.dip_hold}g, stop {a.dip_stop:.0%}, filtre={a.regime}")
+        else:
+            print(f"Dönem {f(t0)} -> {f(t1)}, komisyon {a.fee:.2%}, {a.slots} slot, SMA{a.sma}, momentum {a.mom}g")
         print(f"Bot:      x{curve[-1][1]:.2f}  işlem={trades}  en kötü düşüş={maxdd:.0%}")
         print(f"BTC tut:  x{btc[t1]/btc[t0]:.2f}")
         yearly = {}
