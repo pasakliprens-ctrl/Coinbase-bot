@@ -1,0 +1,12 @@
+{
+  "usd": 50.0,
+  "pos": {},
+  "start_equity": 50.0,
+  "peak_equity": 50.0,
+  "halted": false,
+  "log": [
+    "2026-12-13T05:50:56+00:00 [DİP] Gün 2026-12-12 | 9 coin | değer 50.00 USDC (başlangıç 50) | elde: yok",
+    "2026-12-13T05:50:56+00:00 Ortalamanın altında %25+ düşmüş coinler: yok"
+  ],
+  "meta": {}
+}
