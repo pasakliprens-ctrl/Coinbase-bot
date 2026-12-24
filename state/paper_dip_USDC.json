@@ -29,7 +29,9 @@
     "2026-12-22T06:53:29+00:00 Ortalamanın altında %25+ düşmüş coinler: ONDO-USDC -32%",
     "2026-12-22T06:53:29+00:00 SANAL ALIM ONDO-USDC 25.00 USDC @ 0.1475 (ortalamanın %32 altında)",
     "2026-12-23T06:21:19+00:00 [DİP] Gün 2026-12-22 | 17 coin | değer 51.51 USDC (başlangıç 50) | elde: ['ONDO-USDC']",
-    "2026-12-23T06:21:19+00:00 Ortalamanın altında %25+ düşmüş coinler: yok"
+    "2026-12-23T06:21:19+00:00 Ortalamanın altında %25+ düşmüş coinler: yok",
+    "2026-12-24T06:30:23+00:00 [DİP] Gün 2026-12-23 | 12 coin | değer 52.20 USDC (başlangıç 50) | elde: ['ONDO-USDC']",
+    "2026-12-24T06:30:23+00:00 Ortalamanın altında %25+ düşmüş coinler: yok"
   ],
   "meta": {
     "ONDO-USDC": {
