@@ -37,7 +37,9 @@
     "2026-12-26T06:22:00+00:00 [DİP] Gün 2026-12-25 | 10 coin | değer 51.86 USDC (başlangıç 50) | elde: ['ONDO-USDC']",
     "2026-12-26T06:22:00+00:00 Ortalamanın altında %25+ düşmüş coinler: yok",
     "2026-12-27T06:11:13+00:00 [DİP] Gün 2026-12-26 | 8 coin | değer 50.91 USDC (başlangıç 50) | elde: ['ONDO-USDC']",
-    "2026-12-27T06:11:13+00:00 Ortalamanın altında %25+ düşmüş coinler: yok"
+    "2026-12-27T06:11:13+00:00 Ortalamanın altında %25+ düşmüş coinler: yok",
+    "2026-12-28T07:07:08+00:00 [DİP] Gün 2026-12-27 | 11 coin | değer 50.51 USDC (başlangıç 50) | elde: ['ONDO-USDC']",
+    "2026-12-28T07:07:08+00:00 Ortalamanın altında %25+ düşmüş coinler: yok"
   ],
   "meta": {
     "ONDO-USDC": {
