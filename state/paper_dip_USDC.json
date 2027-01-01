@@ -1,8 +1,6 @@
 {
-  "usd": 25.0,
-  "pos": {
-    "ONDO-USDC": 168.47457627118646
-  },
+  "usd": 47.49037877966102,
+  "pos": {},
   "start_equity": 50.0,
   "peak_equity": 50.0,
   "halted": false,
@@ -45,12 +43,10 @@
     "2026-12-30T06:56:32+00:00 [DİP] Gün 2026-12-29 | 14 coin | değer 49.67 USDC (başlangıç 50) | elde: ['ONDO-USDC']",
     "2026-12-30T06:56:32+00:00 Ortalamanın altında %25+ düşmüş coinler: yok",
     "2026-12-31T06:58:50+00:00 [DİP] Gün 2026-12-30 | 20 coin | değer 49.92 USDC (başlangıç 50) | elde: ['ONDO-USDC']",
-    "2026-12-31T06:58:50+00:00 Ortalamanın altında %25+ düşmüş coinler: yok"
+    "2026-12-31T06:58:50+00:00 Ortalamanın altında %25+ düşmüş coinler: yok",
+    "2027-01-01T07:23:38+00:00 [DİP] Gün 2026-12-31 | 19 coin | değer 47.63 USDC (başlangıç 50) | elde: ['ONDO-USDC']",
+    "2027-01-01T07:23:38+00:00 SANAL SATIŞ ONDO-USDC @ 0.1343 (10 gün doldu, giriş 0.1475)",
+    "2027-01-01T07:23:38+00:00 Ortalamanın altında %25+ düşmüş coinler: yok"
   ],
-  "meta": {
-    "ONDO-USDC": {
-      "t": 1797811200,
-      "px": 0.1475
-    }
-  }
+  "meta": {}
 }
