@@ -46,7 +46,9 @@
     "2026-12-31T06:58:50+00:00 Ortalamanın altında %25+ düşmüş coinler: yok",
     "2027-01-01T07:23:38+00:00 [DİP] Gün 2026-12-31 | 19 coin | değer 47.63 USDC (başlangıç 50) | elde: ['ONDO-USDC']",
     "2027-01-01T07:23:38+00:00 SANAL SATIŞ ONDO-USDC @ 0.1343 (10 gün doldu, giriş 0.1475)",
-    "2027-01-01T07:23:38+00:00 Ortalamanın altında %25+ düşmüş coinler: yok"
+    "2027-01-01T07:23:38+00:00 Ortalamanın altında %25+ düşmüş coinler: yok",
+    "2027-01-02T06:53:19+00:00 [DİP] Gün 2027-01-01 | 13 coin | değer 47.49 USDC (başlangıç 50) | elde: yok",
+    "2027-01-02T06:53:19+00:00 Ortalamanın altında %25+ düşmüş coinler: yok"
   ],
   "meta": {}
 }
